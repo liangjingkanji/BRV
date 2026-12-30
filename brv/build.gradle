@@ -36,6 +36,9 @@ dependencies {
     implementation fileTree(dir: "libs", include: ["*.jar"])
 
     compileOnly "androidx.recyclerview:recyclerview:$rv_version"
+    androidTestImplementation "androidx.recyclerview:recyclerview:$rv_version"
+    androidTestImplementation "androidx.test:runner:1.4.0"
+    androidTestImplementation "androidx.test.ext:junit:1.1.3"
     api "com.github.liangjingkanji:StateLayout:1.4.2"
     api 'io.github.scwang90:refresh-layout-kernel:2.0.5'
     api 'io.github.scwang90:refresh-header-material:2.0.5'
