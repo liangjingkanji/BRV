@@ -624,11 +624,11 @@ open class BindingAdapter : RecyclerView.Adapter<BindingAdapter.BindingViewHolde
         val mainLooper = Looper.getMainLooper()
         if (Looper.myLooper() != mainLooper) {
             Handler(mainLooper).post {
-                diffResult.dispatchUpdatesTo(this)
+                dispatchModelUpdates(diffResult)
                 commitCallback?.run()
             }
         } else {
-            diffResult.dispatchUpdatesTo(this)
+            dispatchModelUpdates(diffResult)
             commitCallback?.run()
         }
         checkedPosition.clear()
@@ -638,6 +638,28 @@ open class BindingAdapter : RecyclerView.Adapter<BindingAdapter.BindingViewHolde
         } else {
             lastPosition = itemCount - 1
         }
+    }
+
+    private fun dispatchModelUpdates(diffResult: DiffUtil.DiffResult) {
+        // DiffUtil reports positions within models, after the adapter's headers.
+        val offset = headerCount
+        diffResult.dispatchUpdatesTo(object : ListUpdateCallback {
+            override fun onInserted(position: Int, count: Int) {
+                notifyItemRangeInserted(position + offset, count)
+            }
+
+            override fun onRemoved(position: Int, count: Int) {
+                notifyItemRangeRemoved(position + offset, count)
+            }
+
+            override fun onMoved(fromPosition: Int, toPosition: Int) {
+                notifyItemMoved(fromPosition + offset, toPosition + offset)
+            }
+
+            override fun onChanged(position: Int, count: Int, payload: Any?) {
+                notifyItemRangeChanged(position + offset, count, payload)
+            }
+        })
     }
 
     /** 可增删的数据模型集合, 如果models为null则将为列表默认赋值为空集合*/
